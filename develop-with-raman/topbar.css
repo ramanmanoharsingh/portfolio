@@ -547,3 +547,17 @@ header.top#hd #auth-nav-section>:is(#nav-signin,.account-dashboard-link,.account
     min-width:0!important;width:auto!important;visibility:visible!important;
   }
 }
+
+
+/* Give the signed-in dashboard action enough horizontal breathing room. */
+header.top#hd #auth-nav-section>.account-dashboard-link{
+  min-height:42px;
+  padding:0 18px!important;
+  line-height:1.15;
+}
+@media(max-width:850px){
+  header.top#hd #auth-nav-section>.account-dashboard-link{
+    min-height:38px;
+    padding:0 14px!important;
+  }
+}
