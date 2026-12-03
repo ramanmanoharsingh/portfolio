@@ -38,7 +38,17 @@
     const switchPrompt=$('#auth-switch-prompt');
     if(switchPrompt)switchPrompt.textContent=signup?'Already have an account?':'New here?';
     const switchButton=$('#auth-switch');
-    if(switchButton)switchButton.textContent=signup?'Sign in':'Create an account';
+    if(switchButton){
+      switchButton.textContent=signup?'Sign in':'Create an account';
+      switchButton.style.setProperty('appearance','none','important');
+      switchButton.style.setProperty('border','0','important');
+      switchButton.style.setProperty('outline','none','important');
+      switchButton.style.setProperty('box-shadow','none','important');
+      switchButton.style.setProperty('background','transparent','important');
+      switchButton.style.setProperty('padding','0 2px','important');
+    }
+    const submitButton=$('#auth-submit');
+    if(submitButton)submitButton.dataset.authMode=mode;
     submitLabel.textContent=login?'Sign in to your account':signup?'Create your account':'Send reset link';
     password.autocomplete=login?'current-password':'new-password';
     password.required=!reset;password.disabled=reset;password.classList.toggle('auth-hidden',reset);
