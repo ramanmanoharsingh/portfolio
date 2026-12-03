@@ -297,6 +297,38 @@ html.lenis{scroll-behavior:auto!important}
 .mt{animation-duration:70s!important}
 .mt span{color:rgba(255,255,255,.74)!important}
 /* Unified service-request flow */.service-card{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:230px}.service-card p{max-width:34ch}.service-start{margin-top:auto}.request-shell{max-width:940px!important}.request-form{margin-top:34px}.request-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.request-grid .fl{min-width:0}.request-grid .full{grid-column:1/-1}.request-grid input,.request-grid select,.request-grid textarea{width:100%;min-width:0}.request-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:24px}.request-status{margin-top:16px;line-height:1.6}.request-status a{display:inline-block;margin-left:6px;text-decoration:underline;text-underline-offset:3px}.contact-rebuilt{gap:48px}.contact-actions{display:flex;gap:12px;flex-wrap:wrap}.contact-rebuilt .links{margin-top:28px}.contact-note{border:1px solid var(--line,rgba(128,128,128,.25));border-radius:18px;padding:26px}.contact-note p{margin-top:12px;max-width:44ch}@media(max-width:680px){.request-grid{grid-template-columns:1fr;gap:14px}.request-grid .full{grid-column:auto}.request-actions{align-items:flex-start;flex-direction:column}.contact-rebuilt{gap:24px}}
+
+/* Mobile Projects becomes a compact, searchable catalogue; desktop keeps the visual showcase. */
+.project-catalog-head{display:none}
+@media(max-width:639px){
+  #work{padding:76px 18px 88px}
+  #work .eb{margin-bottom:14px}
+  #work h2{font-size:clamp(30px,9vw,40px);line-height:1.02}
+  #work .ser{font-size:15px;margin:14px 0 24px}
+  .project-catalog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.22);font:600 10px/1.2 "Space Grotesk",sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.68)}
+  .project-catalog-head span:first-child{color:#fff;font-size:12px;letter-spacing:.06em}
+  #work .bar{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:14px 0 18px}
+  #work #q{order:-1;width:100%;max-width:none;height:46px;border-radius:8px;background:#080808;border-color:rgba(255,255,255,.28);color:#fff;font-size:14px}
+  #work #seg{width:100%;display:flex!important;flex-wrap:nowrap!important;gap:7px!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:1px 0 5px}
+  #work #seg::-webkit-scrollbar{display:none}
+  #work #seg .chip{flex:0 0 auto;height:34px;padding:0 13px;font-size:12px;border-color:rgba(255,255,255,.28);color:#fff}
+  #work #seg .chip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+  #work .grid.pjg{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  #work .pj{position:relative;display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-areas:"image title" "image desc" "image meta";align-items:center;gap:6px 14px;text-align:left;padding:14px 22px 14px 0;border-bottom:1px solid rgba(255,255,255,.17);min-width:0}
+  #work .pj:first-child{border-top:1px solid rgba(255,255,255,.17)}
+  #work .pj .pm{grid-area:image;width:104px;aspect-ratio:1/1;height:auto;border-radius:6px;transform:none!important}
+  #work .pj .pm img{filter:none;transform:none}
+  #work .pj .pm.art svg{width:68%}
+  #work .pj h3{grid-area:title;margin:0;padding-right:2px;font:700 14px/1.2 "Space Grotesk",sans-serif;letter-spacing:0;text-transform:none;text-align:left;overflow-wrap:anywhere}
+  #work .pj h3::after{display:none}
+  #work .pj p{grid-area:desc;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:400 11px/1.4 "Space Grotesk",sans-serif;color:rgba(255,255,255,.72);text-align:left}
+  #work .pj .tg2{grid-area:meta;font:500 10px/1.3 "Space Grotesk",sans-serif;color:rgba(255,255,255,.56);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #work .pj::after{content:"↗";position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:15px;color:rgba(255,255,255,.62)}
+  #work .pj:focus-visible{outline-offset:-2px}
+  #work .pj.rv{opacity:1;transform:none}
+  #work> .c > div[style*="justify-content:flex-end"]{display:none!important}
+  #work #pg>p{padding:20px 0;color:rgba(255,255,255,.72);font-size:13px}
+}
 </style><style id="uniform-control-system">
 /* Shared control design system — one typeface, weight and tactile button system. */
 button,
@@ -415,7 +447,7 @@ header.top .theme-toggle:hover{background:#fff;color:#080808;border-color:#fff}
 </div></section>
 
 <section class="sec blk" id="work"><span id="projects" class="anchor-alias"></span><div class="c"><div class="eb rv">Projects</div><h2 class="rv">Selected work</h2><p class="ser rv">Built to be shown, not just described.</p>
-<div class="bar"><span id="seg" role="group" aria-label="Filter projects" style="display:flex;gap:8px;flex-wrap:wrap"></span><input id="q" type="search" placeholder="Search projects" aria-label="Search projects"></div>
+<div class="project-catalog-head" aria-live="polite"><span id="project-count">07 PROJECTS</span><span>PROJECT CATALOGUE</span></div><div class="bar"><span id="seg" role="group" aria-label="Filter projects" style="display:flex;gap:8px;flex-wrap:wrap"></span><input id="q" type="search" placeholder="Search projects" aria-label="Search projects"></div>
 <div style="display:flex;justify-content:flex-end;margin:-22px 0 40px"><a class="btn s" href="https://github.com/ramanmanoharsingh/portfolio/tree/main/projects" target="_blank" rel="noopener">View all projects and source code ↗</a></div><div class="grid pjg" id="pg" aria-live="polite"></div></div></section>
 <dialog id="dg" aria-labelledby="dt" data-lenis-prevent></dialog>
 
@@ -658,7 +690,7 @@ let cat='All';const cats=['All','Web','AI / ML','Data','Business','Python'];
 $('#seg').innerHTML=cats.map(c=>`<button type="button" class="chip" aria-pressed="${c==='All'}">${c}</button>`).join('');
 const GR=[['#1e3a2a','25%','15%'],['#162a46','70%','20%'],['#3a2a16','30%','80%'],['#2a1840','65%','25%'],['#10343a','30%','30%'],['#3a1a22','75%','70%'],['#1a2a3a','40%','20%']];
 function draw(){const q=$('#q').value.toLowerCase(),r=P.filter(p=>(cat==='All'||p[0]===cat)&&p.join(' ').toLowerCase().includes(q));
-$('#pg').innerHTML=r.length?r.map(p=>{const i=P.indexOf(p),g=GR[i];return `<article class="pj" tabindex="0" role="button" data-i="${i}" data-cur="View" aria-label="View project: ${p[1]}"><div class="pm${TH[i]?'':' art'}" ${TH[i]?'':`style="--g1:${g[0]};--gx:${g[1]};--gy:${g[2]}"`}>${TH[i]?`<img src="${TH[i]}" alt="" loading="lazy" width="537" height="405">`:ART[i]}</div><h3>${p[1]}</h3><p>${p[2]}</p><span class="tg2">${p[5]}</span></article>`}).join(''):'<p>No projects match your search.</p>';
+const count=$('#project-count');if(count)count.textContent=`${String(r.length).padStart(2,'0')} ${r.length===1?'PROJECT':'PROJECTS'}`;$('#pg').innerHTML=r.length?r.map(p=>{const i=P.indexOf(p),g=GR[i];return `<article class="pj" tabindex="0" role="button" data-i="${i}" data-cur="View" aria-label="View project: ${p[1]}"><div class="pm${TH[i]?'':' art'}" ${TH[i]?'':`style="--g1:${g[0]};--gx:${g[1]};--gy:${g[2]}"`}>${TH[i]?`<img src="${TH[i]}" alt="" loading="lazy" width="537" height="405">`:ART[i]}</div><h3>${p[1]}</h3><p>${p[2]}</p><span class="tg2">${p[5]}</span></article>`}).join(''):'<p>No projects match your search.</p>';
 $$('#pg .pj').forEach((e,i)=>{e.classList.add('rv');e.style.transitionDelay=(i%3)*90+'ms';io.observe(e)})}
 $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;$$('#seg .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};$('#q').oninput=draw;draw();
 const PROJECT_LINKS={
