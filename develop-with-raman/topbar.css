@@ -561,3 +561,27 @@ header.top#hd #auth-nav-section>.account-dashboard-link{
     padding:0 14px!important;
   }
 }
+
+
+/* Final action geometry: homepage role dashboard action and admin-console header action. */
+header.top#hd #auth-nav-section>.account-dashboard-link,
+.site-topbar .portal-role-link{
+  box-sizing:border-box;
+  min-height:42px;
+  padding:0 18px!important;
+  line-height:1.15;
+}
+@media(max-width:850px){
+  header.top#hd #auth-nav-section>.account-dashboard-link,
+  .site-topbar .portal-role-link{
+    min-height:40px;
+    padding:0 15px!important;
+  }
+}
+@media(max-width:560px){
+  header.top#hd #auth-nav-section>.account-dashboard-link,
+  .site-topbar .portal-role-link{
+    min-height:38px;
+    padding:0 13px!important;
+  }
+}
