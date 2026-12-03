@@ -939,21 +939,6 @@ const accountAction=document.getElementById("nav-signin");
 if(accountAction){
  const signedOutLabel=accountAction.textContent.trim()||"Sign in";
  const authNavSection=document.getElementById("auth-nav-section");
- const accountFooter=document.createElement("div");
- accountFooter.className="account-footer-actions";
- accountFooter.hidden=true;
- document.getElementById("contact")?.appendChild(accountFooter);
- const identityLink=document.createElement("a");
- identityLink.className="account-identity-link";
- identityLink.href="/client-dashboard.html";
- identityLink.hidden=true;
- identityLink.setAttribute("aria-label","Open your account dashboard");
- const identityAvatar=document.createElement("span");
- identityAvatar.className="account-avatar";
- identityAvatar.setAttribute("aria-hidden","true");
- const identityName=document.createElement("span");
- identityName.className="account-identity-name";
- identityLink.append(identityAvatar,identityName);
  const dashboardLink=document.createElement("a");
  dashboardLink.className="top-action account-dashboard-link";
  dashboardLink.href="/client-dashboard.html";
@@ -961,7 +946,6 @@ if(accountAction){
  dashboardLink.setAttribute("aria-label","Open client dashboard");
  dashboardLink.hidden=true;
  accountAction.insertAdjacentElement("beforebegin",dashboardLink);
- dashboardLink.insertAdjacentElement("beforebegin",identityLink);
  accountAction.classList.add("account-signout");
 
  // Discard the retired homepage-app flags from older sessions. Supabase remains the source of truth.
@@ -969,8 +953,6 @@ if(accountAction){
 
  let activeUserId="";
  let activeUserRole="";
- let activeUserName="";
- let activeUserAvatar="";
  let servicesFlowHandled=false;
  const focusServicesForFlow=session=>{
   if(servicesFlowHandled||new URLSearchParams(location.search).get("flow")!=="services"||!session?.user?.id)return;
@@ -984,10 +966,6 @@ if(accountAction){
   if(!user?.id){
    activeUserId="";
    activeUserRole="";
-   activeUserName="";
-   activeUserAvatar="";
-   identityLink.hidden=true;
-   accountFooter.hidden=true;
    accountAction.classList.remove("account-signout-bottom");
    authNavSection?.appendChild(accountAction);
    dashboardLink.hidden=true;
@@ -1028,8 +1006,6 @@ if(accountAction){
     }else profileData=profileResult.data;
     if(activeUserId!==id)return;
     activeUserRole=profileData?.role==="admin"?"admin":"client";
-    activeUserName=profileData?.full_name||profileData?.display_name||profileData?.name||"";
-    activeUserAvatar=profileData?.avatar_url||profileData?.profile_picture||profileData?.photo_url||profileData?.picture||"";
    }catch(error){
     console.warn("Could not confirm the account role for the homepage dashboard link:",error);
     activeUserRole="client";
@@ -1039,24 +1015,7 @@ if(accountAction){
   const isAdmin=activeUserRole==="admin";
   dashboardLink.href=isAdmin?"/admin-console.html":"/client-dashboard.html";
   dashboardLink.textContent=isAdmin?"Admin dashboard":"Client dashboard";
-  const metadata=user.user_metadata||{};
-  const displayName=activeUserName||metadata.full_name||metadata.name||user.email?.split("@")[0]||"Account";
-  const avatarUrl=activeUserAvatar||metadata.avatar_url||metadata.picture||"";
-  identityLink.href=dashboardLink.href;
-  identityName.textContent=displayName;
-  identityAvatar.replaceChildren(document.createTextNode((displayName.trim().charAt(0)||"U").toUpperCase()));
-  if(avatarUrl){
-   const photo=document.createElement("img");
-   photo.src=avatarUrl;
-   photo.alt="";
-   photo.referrerPolicy="no-referrer";
-   photo.addEventListener("error",()=>photo.remove(),{once:true});
-   identityAvatar.appendChild(photo);
-  }
-  identityLink.hidden=false;
-  accountFooter.hidden=false;
-  accountAction.classList.add("account-signout-bottom");
-  accountFooter.appendChild(accountAction);
+  authNavSection?.appendChild(accountAction);
   dashboardLink.setAttribute("aria-label","Open "+(isAdmin?"admin":"client")+" dashboard");
   dashboardLink.hidden=false;
   if(requestAccountLink){
