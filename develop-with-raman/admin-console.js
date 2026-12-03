@@ -29,6 +29,7 @@
   };
 
   const S = { sb: null, user: null, route: 'dashboard', clients: [], projects: [], pollId: null, openThread: null, loaded: {} };
+  let routeGeneration = 0, badgeGeneration = 0, bellGeneration = 0, threadGeneration = 0, threadListGeneration = 0;
 
   /* ---------- helpers ---------- */
   function toast(msg, bad = false) {
@@ -73,6 +74,7 @@
   /* ---------- routing ---------- */
   function currentRoute() { const h = (location.hash || '').replace('#', '').split('?')[0]; return VIEWS[h] ? h : 'dashboard'; }
   async function go() {
+    const generation = ++routeGeneration;
     const route = currentRoute();
     S.route = route;
     clearInterval(S.pollId); S.pollId = null;
@@ -84,7 +86,14 @@
     const stale = $('[data-view="' + route + '"]');
     const host = stale.cloneNode(false); stale.replaceWith(host); host.hidden = false;
     host.innerHTML = '<div class="portal-card"><p class="muted">Loading…</p></div>';
-    try { await RENDER[route](host); } catch (e) { host.innerHTML = '<div class="portal-error">Could not load this section: ' + esc(e.message || e) + '</div>'; console.error(e); }
+    try {
+      await RENDER[route](host);
+      if (generation !== routeGeneration || !host.isConnected) return;
+    } catch (e) {
+      if (generation !== routeGeneration || !host.isConnected) return;
+      host.innerHTML = '<div class="portal-error">Could not load this section: ' + esc(e.message || e) + '</div>';
+      console.error(e);
+    }
     window.scrollTo(0, 0);
     updateBadges();
   }
@@ -92,6 +101,7 @@
 
   /* ---------- badges + notifications ---------- */
   async function updateBadges() {
+    const generation = ++badgeGeneration;
     try {
       const head = { count: 'exact', head: true };
       const [enq, msg, qs, fb, notif] = await Promise.all([
@@ -101,6 +111,7 @@
         S.sb.from('feedback').select('id', head).eq('reviewed', false),
         S.sb.from('notifications').select('id', head).eq('user_id', S.user.id).is('read_at', null)
       ]);
+      if (generation !== badgeGeneration) return;
       const set = (name, n) => { const el = $('[data-badge="' + name + '"]'); if (el) { el.textContent = n; el.hidden = !n; } };
       set('enquiries', enq.count || 0); set('messages', msg.count || 0); set('questions', qs.count || 0); set('feedback', fb.count || 0);
       const bc = $('[data-bell-count]'); if (bc) { bc.textContent = notif.count || 0; bc.hidden = !notif.count; }
@@ -113,9 +124,11 @@
     return routes[notification.type] || '#dashboard';
   }
   async function loadBell() {
+    const generation = ++bellGeneration;
     const list = $('[data-bell-list]');
     try {
       const rows = await q(S.sb.from('notifications').select('id,type,title,body,link,read_at,created_at').eq('user_id', S.user.id).order('created_at', { ascending: false }).limit(25));
+      if (generation !== bellGeneration || !list.isConnected) return;
       list.innerHTML = rows.length ? rows.map(n => '<a class="client-update-row' + (n.read_at ? ' is-read' : '') + '" href="' + esc(notificationHref(n)) + '" data-notif="' + esc(n.id) + '"><span class="client-update-copy"><strong>' + esc(n.title) + '</strong><span>' + esc(n.body) + '</span><small>' + esc(fmtDateTime(n.created_at)) + '</small></span>' + (n.read_at ? '' : '<i class="client-update-unread" aria-label="Unread"></i>') + '</a>').join('') : empty('You’re all caught up');
     } catch (e) { list.innerHTML = '<p class="muted">Could not load notifications.</p>'; }
   }
@@ -282,7 +295,8 @@
           e.preventDefault(); const f = e.currentTarget, btn = f.querySelector('[type=submit]'); btn.disabled = true;
           try {
             const live = f.live.value.trim(); if (live && !safeHttps(live)) throw new Error('The live URL must start with https://');
-            await q(S.sb.from('projects').update({ status: f.status.value, progress: Math.max(0, Math.min(100, Number(f.progress.value) || 0)), due_date: f.due.value || null, live_url: live || null }).eq('id', id));
+            const saved = await q(S.sb.from('projects').update({ status: f.status.value, progress: Math.max(0, Math.min(100, Number(f.progress.value) || 0)), due_date: f.due.value || null, live_url: live || null }).eq('id', id).eq('updated_at', p.updated_at).select('id').maybeSingle());
+            if (!saved) throw new Error('This project changed in another session. Refresh before saving to avoid overwriting the newer version.');
             toast('Project saved.'); await loadProjects(); closeModal(); redraw?.();
           } catch (err) { fail(err, 'Could not save'); btn.disabled = false; }
         });
@@ -314,9 +328,11 @@
     await loadClients();
     host.innerHTML = '<div class="admin-split"><div class="portal-card thread-list" data-threads></div><div class="portal-card chat" data-chat><p class="muted">Select a conversation.</p></div></div>';
     const drawThreads = async () => {
+      const generation = ++threadListGeneration;
       const threads = await q(S.sb.from('client_threads').select('id,client_id,project_id,updated_at').order('updated_at', { ascending: false }).limit(200));
       const unread = await q(S.sb.from('client_messages').select('thread_id').is('read_at', null).neq('sender_id', S.user.id));
       const un = {}; unread.forEach(m => un[m.thread_id] = (un[m.thread_id] || 0) + 1);
+      if (generation !== threadListGeneration || S.route !== 'messages' || !host.isConnected) return;
       S.threads = threads;
       const withThread = new Set(threads.map(t => t.client_id));
       const noThread = S.clients.filter(c => c.role === 'client' && !withThread.has(c.id));
@@ -326,9 +342,11 @@
       $('#new-thread', host)?.addEventListener('change', async e => { if (!e.target.value) return; try { const t = await q(S.sb.from('client_threads').insert({ client_id: e.target.value }).select('id').single()); S.openThread = t.id; await drawThreads(); openThread(t.id); } catch (err) { fail(err, 'Could not start conversation'); } });
     };
     const openThread = async id => {
+      const generation = ++threadGeneration;
       S.openThread = id;
       const t = S.threads.find(x => x.id === id); if (!t) return;
       const msgs = await q(S.sb.from('client_messages').select('id,sender_id,body,read_at,created_at').eq('thread_id', id).order('created_at').limit(300));
+      if (generation !== threadGeneration || S.openThread !== id || !host.isConnected) return;
       const chat = $('[data-chat]', host);
       const keepScroll = chat.querySelector('[data-log]'); const atBottom = !keepScroll || keepScroll.scrollHeight - keepScroll.scrollTop - keepScroll.clientHeight < 80;
       const draft = chat.querySelector('textarea')?.value || '';
@@ -425,7 +443,14 @@
         const card = b.closest('[data-q]'), row = rows.find(r => r.id === card.dataset.q), answer = $('textarea', card).value.trim(), publish = $('[data-publish]', card).checked;
         if (publish && !answer) { toast('Write an answer before publishing.', true); return; }
         b.disabled = true;
-        try { const upd = { answer: answer || null, published: publish && !!answer, answered_at: answer ? new Date().toISOString() : null }; await q(S.sb.from('questions').update(upd).eq('id', row.id)); Object.assign(row, upd); toast(publish ? 'Answer saved and published.' : 'Answer saved.'); updateBadges(); draw(); } catch (err) { fail(err, 'Could not save'); b.disabled = false; }
+        try {
+          const upd = { answer: answer || null, published: publish && !!answer, answered_at: answer ? new Date().toISOString() : null };
+          let query = S.sb.from('questions').update(upd).eq('id', row.id).eq('published', row.published);
+          query = row.answer == null ? query.is('answer', null) : query.eq('answer', row.answer);
+          const saved = await q(query.select('id').maybeSingle());
+          if (!saved) throw new Error('This question was updated in another session. Reload it before saving again.');
+          Object.assign(row, upd); toast(publish ? 'Answer saved and published.' : 'Answer saved.'); updateBadges(); draw();
+        } catch (err) { fail(err, 'Could not save'); b.disabled = false; }
       }));
     };
     draw();
@@ -442,7 +467,11 @@
     host.onchange = async e => {
       const card = e.target.closest('[data-fb]'); if (!card) return; const row = rows.find(r => r.id === card.dataset.fb);
       const reviewed = $('[data-reviewed]', card).checked, approved = $('[data-approved]', card).checked;
-      try { await q(S.sb.from('feedback').update({ reviewed: reviewed || approved, approved }).eq('id', row.id)); row.reviewed = reviewed || approved; row.approved = approved; if (approved) $('[data-reviewed]', card).checked = true; toast('Saved.'); updateBadges(); } catch (err) { fail(err, 'Could not save'); }
+      try {
+        const saved = await q(S.sb.from('feedback').update({ reviewed: reviewed || approved, approved }).eq('id', row.id).eq('reviewed', row.reviewed).eq('approved', row.approved).select('id').maybeSingle());
+        if (!saved) throw new Error('This feedback was updated in another session. Reload it before saving again.');
+        row.reviewed = reviewed || approved; row.approved = approved; if (approved) $('[data-reviewed]', card).checked = true; toast('Saved.'); updateBadges();
+      } catch (err) { $('[data-reviewed]', card).checked = row.reviewed; $('[data-approved]', card).checked = row.approved; fail(err, 'Could not save'); }
     };
   };
 
@@ -496,11 +525,17 @@
     const outstanding = invoices.filter(i => ['pending', 'overdue'].includes(i.status)).reduce((a, i) => a + Number(i.amount), 0);
     const paid = invoices.filter(i => i.status === 'paid').reduce((a, i) => a + Number(i.amount), 0);
     host.innerHTML = '<div class="portal-grid"><div class="metric-card"><div class="metric-label">Outstanding</div><div class="metric-value">' + money(outstanding) + '</div><div class="metric-note">Pending or overdue</div></div><div class="metric-card"><div class="metric-label">Paid</div><div class="metric-value">' + money(paid) + '</div><div class="metric-note">All time</div></div></div>' +
-      '<div class="portal-two-col"><section><div class="portal-section-head"><h2>Invoices</h2></div><div class="portal-card table-scroll">' + (invoices.length ? '<table class="portal-table"><thead><tr><th>Invoice</th><th>Client</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>' + invoices.map(i => '<tr><td><strong>' + esc(i.invoice_number) + '</strong><small>' + esc(i.description) + '</small></td><td>' + esc(clientName(i.client_id)) + '</td><td>' + money(i.amount) + '</td><td><select aria-label="Invoice status" data-inv-status="' + esc(i.id) + '">' + ['draft', 'pending', 'paid', 'overdue', 'cancelled'].map(s => '<option value="' + s + '"' + (s === i.status ? ' selected' : '') + '>' + nice(s) + '</option>').join('') + '</select></td><td>' + esc(fmtDate(i.due_at)) + '</td></tr>').join('') + '</tbody></table>' : empty('No invoices yet')) + '</div></section>' +
+      '<div class="portal-two-col"><section><div class="portal-section-head"><h2>Invoices</h2></div><div class="portal-card table-scroll">' + (invoices.length ? '<table class="portal-table"><thead><tr><th>Invoice</th><th>Client</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>' + invoices.map(i => '<tr><td><strong>' + esc(i.invoice_number) + '</strong><small>' + esc(i.description) + '</small></td><td>' + esc(clientName(i.client_id)) + '</td><td>' + money(i.amount) + '</td><td><select aria-label="Invoice status" data-inv-status="' + esc(i.id) + '" data-inv-current="' + esc(i.status) + '">' + ['draft', 'pending', 'paid', 'overdue', 'cancelled'].map(s => '<option value="' + s + '"' + (s === i.status ? ' selected' : '') + '>' + nice(s) + '</option>').join('') + '</select></td><td>' + esc(fmtDate(i.due_at)) + '</td></tr>').join('') + '</tbody></table>' : empty('No invoices yet')) + '</div></section>' +
       '<section><div class="portal-section-head"><h2>New invoice</h2></div><div class="portal-card"><form class="portal-form" data-inv-form style="grid-template-columns:1fr"><div class="field"><label for="i-client">Client</label><select id="i-client" name="client" required>' + clientOptions() + '</select></div><div class="field"><label for="i-project">Project (optional)</label><select id="i-project" name="project">' + projectOptions().replace('Choose a project…', 'No project') + '</select></div><div class="field"><label for="i-number">Invoice number</label><input id="i-number" name="number" required maxlength="40" placeholder="INV-001"></div><div class="field"><label for="i-desc">Description</label><input id="i-desc" name="description" required maxlength="300"></div><div class="field"><label for="i-amount">Amount (INR)</label><input id="i-amount" name="amount" type="number" min="0" step="0.01" required></div><div class="field"><label for="i-due">Due date</label><input id="i-due" name="due" type="date"></div><div class="field"><label for="i-url">Payment link (https)</label><input id="i-url" name="url" type="url" placeholder="https://…"></div><div style="display:flex;justify-content:flex-end"><button class="button button-dark" type="submit">Create invoice ↗</button></div></form></div></section></div>';
     host.onchange = async e => {
       const sel = e.target.closest('[data-inv-status]'); if (!sel) return; sel.disabled = true;
-      try { const status = sel.value; await q(S.sb.from('invoices').update({ status, paid_at: status === 'paid' ? new Date().toISOString() : null, updated_at: new Date().toISOString() }).eq('id', sel.dataset.invStatus)); toast('Invoice updated.'); } catch (err) { fail(err, 'Could not update'); } finally { sel.disabled = false; }
+      const previous = sel.dataset.invCurrent, status = sel.value;
+      try {
+        const saved = await q(S.sb.from('invoices').update({ status, paid_at: status === 'paid' ? new Date().toISOString() : null, updated_at: new Date().toISOString() }).eq('id', sel.dataset.invStatus).eq('status', previous).select('id').maybeSingle());
+        if (!saved) throw new Error('This invoice changed in another session. Refresh this section before editing it again.');
+        sel.dataset.invCurrent = status;
+        toast('Invoice updated.');
+      } catch (err) { sel.value = previous; fail(err, 'Could not update'); } finally { sel.disabled = false; }
     };
     $('[data-inv-form]', host).addEventListener('submit', async e => {
       e.preventDefault(); const f = e.currentTarget, btn = f.querySelector('[type=submit]'); btn.disabled = true;
