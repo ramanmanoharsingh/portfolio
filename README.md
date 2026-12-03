@@ -47,12 +47,9 @@ In Supabase Authentication settings, configure the production site URL as `https
 
 Email/password and Google sign-in should be tested independently. Never rely on a frontend-only role check to protect the admin dashboard; authorization must be enforced by Supabase RLS and trusted database functions.
 
-## Current known maintenance notes
+## Production and developer handoff
 
-- Keep the homepage as the root landing page; avoid persistent section hashes or scroll-restoration behavior that unexpectedly opens the page midway down.
-- Ensure the mobile navigation visibly exposes the sign-in action.
-- The last homepage patch was committed as [`934698b`](https://github.com/ramanmanoharsingh/portfolio/commit/934698b826954748f24d3e4f5b808192cf896319). Its live behavior still needs verification in Cloudflare Pages and on a phone.
-- Supabase's security advisor currently reports leaked-password protection as disabled. Enable it in Supabase Auth settings if supported by the project plan, then test password sign-in and reset flows.
+See [`docs/PRODUCTION_HANDOFF.md`](docs/PRODUCTION_HANDOFF.md) for the current release commit, verified GitHub/Cloudflare deployment status, local preview and static-check commands, deployment/rollback procedure, architecture notes, and the latest Supabase security-advisor review. Keep that handoff current when the production release changes.
 
 ## Project workflow memory
 
