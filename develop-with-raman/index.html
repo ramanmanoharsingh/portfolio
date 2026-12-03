@@ -234,7 +234,7 @@ header.top{overflow:visible}
 .pj:hover h3::after,.pj:focus-visible h3::after{width:56px}
 .pj p{margin:34px auto 0;max-width:26em;font:500 15px/1.6 "Space Grotesk",sans-serif;color:rgba(255,255,255,.72)}
 .pj .tg2{margin-top:18px;font:500 14px/1.5 "Space Grotesk",sans-serif;color:rgba(255,255,255,.72)}
-.project-open{margin-top:18px;min-height:42px;padding:10px 20px;border:1px solid rgba(255,255,255,.72);border-radius:999px;background:transparent;color:#fff;font:700 16px "Space Grotesk",sans-serif;letter-spacing:normal;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.project-open{margin-top:18px;cursor:pointer}
 .project-open:hover,.project-open:focus-visible{background:#fff;color:#000;border-color:#fff}
 .rw{position:relative}
 .rail{gap:clamp(16px,2vw,28px);cursor:grab;scroll-padding-left:clamp(24px,8vw,150px)}
@@ -692,7 +692,7 @@ let cat='All';const cats=['All','Web','AI / ML','Data','Business','Python'];
 $('#seg').innerHTML=cats.map(c=>`<button type="button" class="chip" aria-pressed="${c==='All'}">${c}</button>`).join('');
 const GR=[['#1e3a2a','25%','15%'],['#162a46','70%','20%'],['#3a2a16','30%','80%'],['#2a1840','65%','25%'],['#10343a','30%','30%'],['#3a1a22','75%','70%'],['#1a2a3a','40%','20%']];
 function draw(){const q=$('#q').value.toLowerCase(),r=P.filter(p=>(cat==='All'||p[0]===cat)&&p.join(' ').toLowerCase().includes(q));
-const count=$('#project-count');if(count)count.textContent=`${String(r.length).padStart(2,'0')} ${r.length===1?'PROJECT':'PROJECTS'}`;$('#pg').innerHTML=r.length?r.map(p=>{const i=P.indexOf(p),g=GR[i];return `<article class="pj" data-i="${i}"><div class="pm${TH[i]?'':' art'}" ${TH[i]?'':`style="--g1:${g[0]};--gx:${g[1]};--gy:${g[2]}"`}>${TH[i]?`<img src="${TH[i]}" alt="" loading="lazy" width="537" height="405">`:ART[i]}</div><h3>${p[1]}</h3><p>${p[2]}</p><span class="tg2">${p[5]}</span><button class="project-open" type="button" aria-haspopup="dialog" aria-controls="dg" aria-label="View details for ${p[1]}">View project ↗</button></article>`}).join(''):'<p>No projects match your search.</p>';
+const count=$('#project-count');if(count)count.textContent=`${String(r.length).padStart(2,'0')} ${r.length===1?'PROJECT':'PROJECTS'}`;$('#pg').innerHTML=r.length?r.map(p=>{const i=P.indexOf(p),g=GR[i];return `<article class="pj" data-i="${i}"><div class="pm${TH[i]?'':' art'}" ${TH[i]?'':`style="--g1:${g[0]};--gx:${g[1]};--gy:${g[2]}"`}>${TH[i]?`<img src="${TH[i]}" alt="" loading="lazy" width="537" height="405">`:ART[i]}</div><h3>${p[1]}</h3><p>${p[2]}</p><span class="tg2">${p[5]}</span><button class="top-action project-open" type="button" aria-haspopup="dialog" aria-controls="dg" aria-label="View details for ${p[1]}">View project ↗</button></article>`}).join(''):'<p>No projects match your search.</p>';
 $$('#pg .pj').forEach((e,i)=>{e.classList.add('rv');e.style.transitionDelay=(i%3)*90+'ms';io.observe(e)})}
 $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;$$('#seg .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};$('#q').oninput=draw;draw();
 const PROJECT_LINKS={
