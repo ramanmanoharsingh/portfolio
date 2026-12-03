@@ -96,8 +96,13 @@
       const {error}=await client.auth.signInWithOAuth({
         provider,
         options:{
-          redirectTo:new URL('/auth-callback.html',location.origin).href,
-          ...(provider==='google'?{scopes:'email'}:{})
+          // Always return OAuth users to the canonical production callback.
+          // This prevents untrusted preview/custom origins from becoming OAuth redirect targets.
+          redirectTo:'https://ramans.pages.dev/auth-callback.html',
+          // Request only read-only GitHub identity and email access; never request repo/write scopes.
+          ...(provider==='google'
+            ? {scopes:'email'}
+            : {scopes:'read:user user:email'})
         }
       });
       if(error)throw error;
