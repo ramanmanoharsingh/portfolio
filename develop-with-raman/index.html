@@ -51,9 +51,17 @@ header.top a{color:#fff}header.top a:hover{text-decoration:none;opacity:.7}
 .account-notifications-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 11px;border:1px solid rgba(255,255,255,.35);border-radius:999px;color:#fff!important;font:600 12px/1 "Space Grotesk",Arial,sans-serif;white-space:nowrap}
 .account-notifications-link[hidden]{display:none!important}
 .account-notifications-link:hover{background:#fff;color:#080808!important;text-decoration:none}
-.account-signout{cursor:pointer}.account-signout-bottom{margin-top:24px;min-height:40px;padding:9px 15px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:transparent;color:#fff!important;font:600 12px/1.2 "Space Grotesk",Arial,sans-serif;cursor:pointer}.account-signout-bottom:hover{background:#fff;color:#080808!important;text-decoration:none}
+.account-signout{cursor:pointer}
+#auth-nav-section{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
+.account-dashboard-link{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px!important;line-height:1.15;white-space:nowrap}
+.account-footer-actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;width:min(100% - 48px,1200px);margin:0 auto;padding:18px 0 28px;border-top:1px solid rgba(255,255,255,.18)}
+.account-footer-actions[hidden]{display:none!important}
+.account-signout-bottom{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px!important;border:1px solid rgba(255,255,255,.58);border-radius:999px;background:transparent;color:#fff!important;font:600 13px/1.15 "Space Grotesk",Arial,sans-serif;white-space:nowrap;cursor:pointer}
+.account-signout-bottom:hover{background:#fff;color:#080808!important;text-decoration:none}
+@media(max-width:560px){.account-dashboard-link{min-height:38px;padding:0 12px!important;font-size:11px!important}#auth-nav-section{gap:6px}.account-footer-actions{width:calc(100% - 36px);padding:14px 0 22px}.account-signout-bottom{min-height:40px;padding:0 15px!important;font-size:12px!important}}.account-signout-bottom{margin-top:24px;min-height:40px;padding:9px 15px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:transparent;color:#fff!important;font:600 12px/1.2 "Space Grotesk",Arial,sans-serif;cursor:pointer}.account-signout-bottom:hover{background:#fff;color:#080808!important;text-decoration:none}
 @media(max-width:1023px){.account-avatar{width:34px;height:34px}.account-identity-link{gap:7px;max-width:150px}.account-identity-name{max-width:82px;font-size:11px}}
 @media(max-width:560px){.account-avatar{width:30px;height:30px}.account-identity-link{gap:5px;max-width:92px}.account-identity-name{max-width:55px;font-size:10px}.account-notifications-link{padding:7px 8px;font-size:10px}.account-signout{padding:7px 8px!important;font-size:10px!important}}
+.account-identity-link{flex:0 1 auto}.account-identity-link[hidden]{display:none!important}.account-avatar{position:relative}.account-avatar img{position:absolute;inset:0}
 .top .nr{gap:clamp(8px,1.1vw,16px)}
 .top .nr .si{gap:clamp(10px,1.4vw,22px)}
 @media(max-width:1023px){.top .nr{display:flex!important;gap:8px!important}.top .nr .si{display:none!important}.top-action{min-height:38px;padding:8px 11px;font-size:12px}.top .wm{margin-left:0!important}}
@@ -929,6 +937,11 @@ form?.addEventListener("submit",async ev=>{
 const accountAction=document.getElementById("nav-signin");
 if(accountAction){
  const signedOutLabel=accountAction.textContent.trim()||"Sign in";
+ const authNavSection=document.getElementById("auth-nav-section");
+ const accountFooter=document.createElement("div");
+ accountFooter.className="account-footer-actions";
+ accountFooter.hidden=true;
+ document.getElementById("contact")?.appendChild(accountFooter);
  const identityLink=document.createElement("a");
  identityLink.className="account-identity-link";
  identityLink.href="/client-dashboard.html";
@@ -973,8 +986,9 @@ if(accountAction){
    activeUserName="";
    activeUserAvatar="";
    identityLink.hidden=true;
+   accountFooter.hidden=true;
    accountAction.classList.remove("account-signout-bottom");
-   document.getElementById("auth-nav-section")?.appendChild(accountAction);
+   authNavSection?.appendChild(accountAction);
    dashboardLink.hidden=true;
    dashboardLink.href="/client-dashboard.html";
    dashboardLink.textContent="Client dashboard";
@@ -1003,12 +1017,18 @@ if(accountAction){
    activeUserId=id;
    activeUserRole="client";
    try{
-    const {data,error}=await client.from("profiles").select("role,full_name,avatar_url").eq("id",id).maybeSingle();
-    if(error)throw error;
+    let profileData=null;
+    const profileResult=await client.from("profiles").select("*").eq("id",id).maybeSingle();
+    if(profileResult.error){
+     console.warn("Could not read optional profile details; checking the role separately:",profileResult.error);
+     const roleResult=await client.from("profiles").select("role").eq("id",id).maybeSingle();
+     if(roleResult.error)throw roleResult.error;
+     profileData=roleResult.data;
+    }else profileData=profileResult.data;
     if(activeUserId!==id)return;
-    activeUserRole=data?.role==="admin"?"admin":"client";
-    activeUserName=data?.full_name||"";
-    activeUserAvatar=data?.avatar_url||"";
+    activeUserRole=profileData?.role==="admin"?"admin":"client";
+    activeUserName=profileData?.full_name||profileData?.display_name||profileData?.name||"";
+    activeUserAvatar=profileData?.avatar_url||profileData?.profile_picture||profileData?.photo_url||profileData?.picture||"";
    }catch(error){
     console.warn("Could not confirm the account role for the homepage dashboard link:",error);
     activeUserRole="client";
@@ -1023,7 +1043,6 @@ if(accountAction){
   const avatarUrl=activeUserAvatar||metadata.avatar_url||metadata.picture||"";
   identityLink.href=dashboardLink.href;
   identityName.textContent=displayName;
-  identityAvatar.textContent=(displayName.trim().charAt(0)||"U").toUpperCase();
   identityAvatar.replaceChildren(document.createTextNode((displayName.trim().charAt(0)||"U").toUpperCase()));
   if(avatarUrl){
    const photo=document.createElement("img");
@@ -1034,9 +1053,9 @@ if(accountAction){
    identityAvatar.appendChild(photo);
   }
   identityLink.hidden=false;
+  accountFooter.hidden=false;
   accountAction.classList.add("account-signout-bottom");
-  const pageFooter=document.querySelector("footer.ft");
-  (pageFooter||document.body).appendChild(accountAction);
+  accountFooter.appendChild(accountAction);
   dashboardLink.setAttribute("aria-label","Open "+(isAdmin?"admin":"client")+" dashboard");
   dashboardLink.hidden=false;
   if(requestAccountLink){
