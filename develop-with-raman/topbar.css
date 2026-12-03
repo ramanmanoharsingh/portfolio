@@ -361,3 +361,7 @@ header.top#hd #auth-nav-section>:is(#nav-signin,.account-dashboard-link,.account
   min-height:38px;padding:0 12px;font-size:11px!important;
  }
 }
+
+/* Shared bottom legal link for the site's public and account pages. */
+.site-legal-footer{display:block;box-sizing:border-box;clear:both;width:100%;padding:18px 20px;border-top:1px solid var(--portal-line,var(--hairline,rgba(128,128,128,.24)));text-align:center;color:var(--muted,var(--ink-mid,#777));font:400 12px/1.5 "Space Grotesk",Helvetica,Arial,sans-serif}
+.site-legal-footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}
