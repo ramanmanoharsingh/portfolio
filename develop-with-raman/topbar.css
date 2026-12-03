@@ -387,12 +387,13 @@ header.top#hd #auth-nav-section>:is(#nav-signin,.account-dashboard-link,.account
     box-sizing:border-box;
     display:grid!important;
     grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr)!important;
-    grid-template-rows:1fr;
+    grid-template-rows:42px 38px;
     align-items:center;
     column-gap:8px!important;
-    height:68px!important;
-    min-height:68px!important;
-    padding:0 14px!important;
+    row-gap:4px!important;
+    height:auto!important;
+    min-height:0!important;
+    padding:8px 14px!important;
   }
   header.top#hd .wm{
     grid-column:2!important;
@@ -447,11 +448,13 @@ header.top#hd #auth-nav-section>:is(#nav-signin,.account-dashboard-link,.account
     margin:0!important;
   }
   header.top#hd .nr>#auth-nav-section{
-    grid-column:3!important;
-    grid-row:1!important;
+    grid-column:1 / 4!important;
+    grid-row:2!important;
     justify-self:end!important;
     align-self:center!important;
     order:2!important;
-    display:none!important;
+    display:flex!important;
+    max-width:100%;
+    gap:6px!important;
   }
 }
