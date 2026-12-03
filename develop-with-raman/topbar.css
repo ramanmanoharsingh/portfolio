@@ -458,3 +458,29 @@ header.top#hd #auth-nav-section>:is(#nav-signin,.account-dashboard-link,.account
     gap:6px!important;
   }
 }
+
+
+/* Keep the Sign in action visible on mobile, beneath the theme control. */
+@media(max-width:560px){
+  header.top#hd .nr>#auth-nav-section{
+    grid-column:3!important;
+    grid-row:2!important;
+    justify-self:end!important;
+    align-self:center!important;
+    display:flex!important;
+    width:max-content;
+    max-width:100%;
+    min-width:0;
+    margin:0!important;
+  }
+  header.top#hd #auth-nav-section>#nav-signin{
+    display:inline-flex!important;
+    visibility:visible!important;
+    min-width:76px;
+    min-height:36px;
+    height:36px;
+    padding:0 12px;
+    font-size:12px!important;
+    white-space:nowrap;
+  }
+}
