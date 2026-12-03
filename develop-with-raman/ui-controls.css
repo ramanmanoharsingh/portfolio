@@ -337,3 +337,25 @@ body.portal-body .site-topbar button[data-site-topbar-signout]:hover{
   text-decoration-thickness:2px;
   text-underline-offset:4px;
 }
+
+
+/* Auth account-switch controls: no permanent border or focus ring. The visual cue remains the underline. */
+#auth-switch,
+#auth-switch:hover,
+#auth-switch:focus,
+#auth-switch:focus-visible{
+  appearance:none!important;
+  border:0!important;
+  border-width:0!important;
+  outline:0!important;
+  outline-width:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+/* The primary submit becomes an account-creation action only in sign-up mode. */
+#auth-submit[data-auth-mode="signup"]:focus,
+#auth-submit[data-auth-mode="signup"]:focus-visible{
+  outline:0!important;
+  outline-width:0!important;
+  box-shadow:none!important;
+}
