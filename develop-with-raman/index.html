@@ -939,6 +939,12 @@ const accountAction=document.getElementById("nav-signin");
 if(accountAction){
  const signedOutLabel=accountAction.textContent.trim()||"Sign in";
  const authNavSection=document.getElementById("auth-nav-section");
+ const userAvatarLink=document.createElement("a");
+ userAvatarLink.className="header-user-avatar";
+ userAvatarLink.hidden=true;
+ userAvatarLink.href="/client-dashboard.html";
+ userAvatarLink.setAttribute("aria-label","Open your account dashboard");
+ authNavSection?.appendChild(userAvatarLink);
  const dashboardLink=document.createElement("a");
  dashboardLink.className="top-action account-dashboard-link";
  dashboardLink.href="/client-dashboard.html";
@@ -971,6 +977,8 @@ if(accountAction){
    dashboardLink.hidden=true;
    dashboardLink.href="/client-dashboard.html";
    dashboardLink.textContent="Client dashboard";
+   if(userAvatarLink)userAvatarLink.hidden=true;
+   accountAction.hidden=false;
    accountAction.textContent=signedOutLabel;
    accountAction.href="/dashboard.html";
    accountAction.setAttribute("aria-label","Sign in to your dashboard");
@@ -985,11 +993,7 @@ if(accountAction){
   }
 
   const id=user.id;
-  accountAction.textContent="Sign out";
-  accountAction.href="#sign-out";
-  accountAction.setAttribute("aria-label","Sign out of your account");
-  accountAction.dataset.authenticated="true";
-  accountAction.removeAttribute("aria-disabled");
+  accountAction.hidden=true;
   dashboardLink.hidden=true;
 
   if(activeUserId!==id||!activeUserRole){
@@ -1015,9 +1019,28 @@ if(accountAction){
   const isAdmin=activeUserRole==="admin";
   dashboardLink.href=isAdmin?"/admin-console.html":"/client-dashboard.html";
   dashboardLink.textContent=isAdmin?"Admin dashboard":"Client dashboard";
-  authNavSection?.appendChild(accountAction);
+  if(userAvatarLink){
+   const metadata=user.user_metadata||{};
+   const identities=user.identities||[];
+   const providerAvatar=identities.map(item=>item.identity_data||{}).map(item=>item.avatar_url||item.picture||item.photo_url).find(Boolean);
+   const avatarUrl=metadata.avatar_url||metadata.picture||metadata.photo_url||metadata.picture_url||providerAvatar||"";
+   userAvatarLink.href=isAdmin?"/admin-console.html":"/client-dashboard.html";
+   userAvatarLink.setAttribute("aria-label","Open "+(isAdmin?"admin":"client")+" dashboard");
+   userAvatarLink.hidden=false;
+   userAvatarLink.replaceChildren();
+   if(avatarUrl){
+    const image=document.createElement("img");
+    image.src=avatarUrl;
+    image.alt="";
+    image.referrerPolicy="no-referrer";
+    image.onerror=()=>{image.remove();userAvatarLink.textContent=(metadata.full_name||metadata.name||user.email||"U").trim().charAt(0).toUpperCase();};
+    userAvatarLink.appendChild(image);
+   }else{
+    userAvatarLink.textContent=(metadata.full_name||metadata.name||user.email||"U").trim().charAt(0).toUpperCase();
+   }
+  }
   dashboardLink.setAttribute("aria-label","Open "+(isAdmin?"admin":"client")+" dashboard");
-  dashboardLink.hidden=false;
+  dashboardLink.hidden=true;
   if(requestAccountLink){
    requestAccountLink.href=isAdmin?"/admin-console.html":"/client-dashboard.html";
    requestAccountLink.textContent=isAdmin?"Open Admin dashboard ↗":"Open client dashboard ↗";
