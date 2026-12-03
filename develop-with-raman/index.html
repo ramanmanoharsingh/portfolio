@@ -51,7 +51,7 @@ header.top a{color:#fff}header.top a:hover{text-decoration:none;opacity:.7}
 .account-notifications-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 11px;border:1px solid rgba(255,255,255,.35);border-radius:999px;color:#fff!important;font:600 12px/1 "Space Grotesk",Arial,sans-serif;white-space:nowrap}
 .account-notifications-link[hidden]{display:none!important}
 .account-notifications-link:hover{background:#fff;color:#080808!important;text-decoration:none}
-.account-signout{cursor:pointer}
+.account-signout{cursor:pointer}.account-signout-bottom{margin-top:24px;min-height:40px;padding:9px 15px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:transparent;color:#fff!important;font:600 12px/1.2 "Space Grotesk",Arial,sans-serif;cursor:pointer}.account-signout-bottom:hover{background:#fff;color:#080808!important;text-decoration:none}
 @media(max-width:1023px){.account-avatar{width:34px;height:34px}.account-identity-link{gap:7px;max-width:150px}.account-identity-name{max-width:82px;font-size:11px}}
 @media(max-width:560px){.account-avatar{width:30px;height:30px}.account-identity-link{gap:5px;max-width:92px}.account-identity-name{max-width:55px;font-size:10px}.account-notifications-link{padding:7px 8px;font-size:10px}.account-signout{padding:7px 8px!important;font-size:10px!important}}
 .top .nr{gap:clamp(8px,1.1vw,16px)}
@@ -929,6 +929,17 @@ form?.addEventListener("submit",async ev=>{
 const accountAction=document.getElementById("nav-signin");
 if(accountAction){
  const signedOutLabel=accountAction.textContent.trim()||"Sign in";
+ const identityLink=document.createElement("a");
+ identityLink.className="account-identity-link";
+ identityLink.href="/client-dashboard.html";
+ identityLink.hidden=true;
+ identityLink.setAttribute("aria-label","Open your account dashboard");
+ const identityAvatar=document.createElement("span");
+ identityAvatar.className="account-avatar";
+ identityAvatar.setAttribute("aria-hidden","true");
+ const identityName=document.createElement("span");
+ identityName.className="account-identity-name";
+ identityLink.append(identityAvatar,identityName);
  const dashboardLink=document.createElement("a");
  dashboardLink.className="top-action account-dashboard-link";
  dashboardLink.href="/client-dashboard.html";
@@ -936,6 +947,7 @@ if(accountAction){
  dashboardLink.setAttribute("aria-label","Open client dashboard");
  dashboardLink.hidden=true;
  accountAction.insertAdjacentElement("beforebegin",dashboardLink);
+ dashboardLink.insertAdjacentElement("beforebegin",identityLink);
  accountAction.classList.add("account-signout");
 
  // Discard the retired homepage-app flags from older sessions. Supabase remains the source of truth.
@@ -943,6 +955,8 @@ if(accountAction){
 
  let activeUserId="";
  let activeUserRole="";
+ let activeUserName="";
+ let activeUserAvatar="";
  let servicesFlowHandled=false;
  const focusServicesForFlow=session=>{
   if(servicesFlowHandled||new URLSearchParams(location.search).get("flow")!=="services"||!session?.user?.id)return;
@@ -956,6 +970,11 @@ if(accountAction){
   if(!user?.id){
    activeUserId="";
    activeUserRole="";
+   activeUserName="";
+   activeUserAvatar="";
+   identityLink.hidden=true;
+   accountAction.classList.remove("account-signout-bottom");
+   document.getElementById("auth-nav-section")?.appendChild(accountAction);
    dashboardLink.hidden=true;
    dashboardLink.href="/client-dashboard.html";
    dashboardLink.textContent="Client dashboard";
@@ -984,10 +1003,12 @@ if(accountAction){
    activeUserId=id;
    activeUserRole="client";
    try{
-    const {data,error}=await client.from("profiles").select("role").eq("id",id).maybeSingle();
+    const {data,error}=await client.from("profiles").select("role,full_name,avatar_url").eq("id",id).maybeSingle();
     if(error)throw error;
     if(activeUserId!==id)return;
     activeUserRole=data?.role==="admin"?"admin":"client";
+    activeUserName=data?.full_name||"";
+    activeUserAvatar=data?.avatar_url||"";
    }catch(error){
     console.warn("Could not confirm the account role for the homepage dashboard link:",error);
     activeUserRole="client";
@@ -997,6 +1018,25 @@ if(accountAction){
   const isAdmin=activeUserRole==="admin";
   dashboardLink.href=isAdmin?"/admin-console.html":"/client-dashboard.html";
   dashboardLink.textContent=isAdmin?"Admin dashboard":"Client dashboard";
+  const metadata=user.user_metadata||{};
+  const displayName=activeUserName||metadata.full_name||metadata.name||user.email?.split("@")[0]||"Account";
+  const avatarUrl=activeUserAvatar||metadata.avatar_url||metadata.picture||"";
+  identityLink.href=dashboardLink.href;
+  identityName.textContent=displayName;
+  identityAvatar.textContent=(displayName.trim().charAt(0)||"U").toUpperCase();
+  identityAvatar.replaceChildren(document.createTextNode((displayName.trim().charAt(0)||"U").toUpperCase()));
+  if(avatarUrl){
+   const photo=document.createElement("img");
+   photo.src=avatarUrl;
+   photo.alt="";
+   photo.referrerPolicy="no-referrer";
+   photo.addEventListener("error",()=>photo.remove(),{once:true});
+   identityAvatar.appendChild(photo);
+  }
+  identityLink.hidden=false;
+  accountAction.classList.add("account-signout-bottom");
+  const pageFooter=document.querySelector("footer.ft");
+  (pageFooter||document.body).appendChild(accountAction);
   dashboardLink.setAttribute("aria-label","Open "+(isAdmin?"admin":"client")+" dashboard");
   dashboardLink.hidden=false;
   if(requestAccountLink){
