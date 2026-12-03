@@ -1,7 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="R logo">
-  <rect width="512" height="512" fill="#000000"/>
-  <g fill="#ffffff" transform="translate(-94 -94) scale(1.25)">
-    <path d="M 120 140 L 200 120 L 340 120 C 400 120, 440 160, 440 220 C 440 280, 400 320, 340 320 H 200 V 260 H 340 C 370 260, 390 240, 390 220 C 390 200, 370 160, 340 160 H 120 Z"/>
-    <path d="M 240 320 L 360 440 L 300 440 L 180 320 Z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="R">
+  <rect width="512" height="512" fill="#000"/>
+  <path fill="#fff" fill-rule="evenodd" d="
+    M132 76
+    H282
+    C388 76 448 132 448 226
+    C448 300 405 348 337 365
+    L454 468
+    H337
+    L238 374
+    H224
+    V468
+    H132
+    Z
+    M224 164
+    H278
+    C329 164 354 184 354 226
+    C354 268 329 290 278 290
+    H224
+    Z"/>
 </svg>
