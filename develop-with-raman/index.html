@@ -222,9 +222,7 @@ header.top{overflow:visible}
 #work{padding-left:clamp(24px,4.4vw,80px);padding-right:clamp(24px,4.4vw,80px)}
 #work .c{max-width:1700px}
 .grid.pjg{gap:clamp(64px,6vw,96px) clamp(36px,3.6vw,68px)}
-.pj{display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;outline-offset:10px}
-  /* Project tiles are interactive cards, not buttons; keep their original borderless design. */
-  #work .pj[role="button"]{border:0!important;border-style:none!important;border-width:0!important}
+.pj{display:flex;flex-direction:column;align-items:center;text-align:center;cursor:default;outline-offset:10px}
 .pj .pm{width:100%;aspect-ratio:537/405;overflow:hidden;background:#0b0b0b;transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ease);will-change:transform;position:relative}
 .pj .pm img{width:100%;height:100%;object-fit:cover;filter:brightness(.82) saturate(.9);transform:scale(1.02);transition:transform 1s var(--ease),filter .6s var(--ease)}
 .pj:hover .pm img,.pj:focus-visible .pm img{transform:scale(1.09);filter:none}
@@ -236,6 +234,8 @@ header.top{overflow:visible}
 .pj:hover h3::after,.pj:focus-visible h3::after{width:56px}
 .pj p{margin:34px auto 0;max-width:26em;font:500 15px/1.6 "Space Grotesk",sans-serif;color:rgba(255,255,255,.72)}
 .pj .tg2{margin-top:18px;font:500 14px/1.5 "Space Grotesk",sans-serif;color:rgba(255,255,255,.72)}
+.project-open{margin-top:18px;min-height:42px;padding:10px 20px;border:1px solid rgba(255,255,255,.72);border-radius:999px;background:transparent;color:#fff;font:700 16px "Space Grotesk",sans-serif;letter-spacing:normal;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.project-open:hover,.project-open:focus-visible{background:#fff;color:#000;border-color:#fff}
 .rw{position:relative}
 .rail{gap:clamp(16px,2vw,28px);cursor:grab;scroll-padding-left:clamp(24px,8vw,150px)}
 .rail.dr{scroll-snap-type:none;cursor:grabbing;user-select:none}
@@ -692,7 +692,7 @@ let cat='All';const cats=['All','Web','AI / ML','Data','Business','Python'];
 $('#seg').innerHTML=cats.map(c=>`<button type="button" class="chip" aria-pressed="${c==='All'}">${c}</button>`).join('');
 const GR=[['#1e3a2a','25%','15%'],['#162a46','70%','20%'],['#3a2a16','30%','80%'],['#2a1840','65%','25%'],['#10343a','30%','30%'],['#3a1a22','75%','70%'],['#1a2a3a','40%','20%']];
 function draw(){const q=$('#q').value.toLowerCase(),r=P.filter(p=>(cat==='All'||p[0]===cat)&&p.join(' ').toLowerCase().includes(q));
-const count=$('#project-count');if(count)count.textContent=`${String(r.length).padStart(2,'0')} ${r.length===1?'PROJECT':'PROJECTS'}`;$('#pg').innerHTML=r.length?r.map(p=>{const i=P.indexOf(p),g=GR[i];return `<article class="pj" tabindex="0" role="button" data-i="${i}" data-cur="View" aria-label="View project: ${p[1]}"><div class="pm${TH[i]?'':' art'}" ${TH[i]?'':`style="--g1:${g[0]};--gx:${g[1]};--gy:${g[2]}"`}>${TH[i]?`<img src="${TH[i]}" alt="" loading="lazy" width="537" height="405">`:ART[i]}</div><h3>${p[1]}</h3><p>${p[2]}</p><span class="tg2">${p[5]}</span></article>`}).join(''):'<p>No projects match your search.</p>';
+const count=$('#project-count');if(count)count.textContent=`${String(r.length).padStart(2,'0')} ${r.length===1?'PROJECT':'PROJECTS'}`;$('#pg').innerHTML=r.length?r.map(p=>{const i=P.indexOf(p),g=GR[i];return `<article class="pj" data-i="${i}"><div class="pm${TH[i]?'':' art'}" ${TH[i]?'':`style="--g1:${g[0]};--gx:${g[1]};--gy:${g[2]}"`}>${TH[i]?`<img src="${TH[i]}" alt="" loading="lazy" width="537" height="405">`:ART[i]}</div><h3>${p[1]}</h3><p>${p[2]}</p><span class="tg2">${p[5]}</span><button class="project-open" type="button" aria-haspopup="dialog" aria-controls="dg" aria-label="View details for ${p[1]}">View project ↗</button></article>`}).join(''):'<p>No projects match your search.</p>';
 $$('#pg .pj').forEach((e,i)=>{e.classList.add('rv');e.style.transitionDelay=(i%3)*90+'ms';io.observe(e)})}
 $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;$$('#seg .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};$('#q').oninput=draw;draw();
 const PROJECT_LINKS={
@@ -705,15 +705,17 @@ const PROJECT_LINKS={
  'OEMLinker Website':{source:'https://github.com/ramanmanoharsingh?tab=repositories',label:'Browse available repositories ↗',live:'https://oemlinker.com',service:'Business website refresh'}
 };
 const openP=c=>{
- const p=P[c.dataset.i],d=$('#dg'),info=PROJECT_LINKS[p[1]]||{source:'https://github.com/ramanmanoharsingh?tab=repositories',label:'Browse available repositories ↗',service:'Something else'};
+ const p=P[Number(c.dataset.i)],d=$('#dg');
+ if(!p||!d||typeof d.showModal!=='function')return;
+ if(d.open)d.close();
+ const info=PROJECT_LINKS[p[1]]||{source:'https://github.com/ramanmanoharsingh?tab=repositories',label:'Browse available repositories ↗',service:'Something else'};
  const summary=[p[3],p[4],'Technology: '+p[5]].join(' ');
  const liveAction=info.live?'<a class="btn s" href="'+info.live+'" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">View live website ↗</a>':'';
  d.innerHTML='<h2 id="dt">'+esc(p[1])+'</h2><p><b>Problem.</b> '+esc(p[3])+'</p><p><b>Solution.</b> '+esc(p[4])+'</p><p><b>Outcome.</b> '+esc(p[6])+'</p><p class="cap">'+esc(p[5])+'</p><div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap"><a class="btn" href="'+info.source+'" target="_blank" rel="noopener noreferrer" style="color:var(--canvas)">'+info.label+'</a>'+liveAction+'<button class="btn s" type="button" data-request-similar data-project-title="'+esc(p[1])+'" data-project-service="'+esc(info.service)+'" data-project-summary="'+esc(summary)+'">Request a similar build ↗</button><button class="btn s" type="button" data-close-project-dialog>Close</button></div>';
  d.showModal();
  d.querySelector('[data-close-project-dialog]')?.addEventListener('click',()=>d.close());
 };
-$('#pg').onclick=e=>{const c=e.target.closest('.pj');if(c)openP(c)};
-$('#pg').onkeydown=e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('.pj');if(c){e.preventDefault();openP(c)}};
+$('#pg').addEventListener('click',e=>{const button=e.target.closest('button.project-open');if(!button)return;const card=button.closest('.pj');if(card)openP(card)});
 $('#dg').onclick=e=>{if(e.target===e.currentTarget)e.currentTarget.close()};
 $('#sim').onclick=async()=>{const L=['[network] GET /players?locality=nearby','[match] 12 players ranked by region priority','[request] Player A → Player B sent','[request] Player B accepted','[sim] Final: A 3 – 2 B','[rating] A 1480 → 1494 · B 1475 → 1461','[done] Event logged'],o=$('#log'),b=$('#sim');o.textContent='';b.disabled=true;for(const l of L){o.textContent+=l+'\n';await new Promise(r=>setTimeout(r,380))}b.disabled=false};
 // Services all lead to one detailed request flow
