@@ -484,3 +484,66 @@ header.top#hd #auth-nav-section>:is(#nav-signin,.account-dashboard-link,.account
     white-space:nowrap;
   }
 }
+
+
+/* Mobile homepage header: keep Menu, brand, theme, and account action on one row. */
+@media(max-width:560px){
+  header.top#hd nav{
+    box-sizing:border-box;
+    display:grid!important;
+    grid-template-columns:auto minmax(0,1fr) 36px auto!important;
+    grid-template-rows:44px!important;
+    align-items:center!important;
+    column-gap:clamp(4px,1.5vw,8px)!important;
+    row-gap:0!important;
+    height:auto!important;
+    min-height:0!important;
+    padding:7px 10px!important;
+  }
+  header.top#hd .nr{display:contents!important}
+  header.top#hd .nr>#mb{
+    grid-column:1!important;grid-row:1!important;
+    justify-self:start!important;align-self:center!important;
+    min-width:0!important;width:auto!important;
+    min-height:34px!important;height:34px!important;
+    padding:0 9px!important;font-size:11px!important;
+    white-space:nowrap!important;
+  }
+  header.top#hd .wm{
+    grid-column:2!important;grid-row:1!important;
+    justify-self:center!important;align-self:center!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    margin:0!important;padding:3px 2px!important;gap:6px!important;
+    font-size:clamp(10px,3.15vw,13px)!important;
+    line-height:1.1!important;letter-spacing:-.035em!important;
+    white-space:nowrap!important;overflow:hidden!important;
+  }
+  header.top#hd .wm .site-logo{
+    width:27px!important;height:27px!important;flex:0 0 27px!important;
+  }
+  header.top#hd .nr>#th{
+    grid-column:3!important;grid-row:1!important;
+    justify-self:center!important;align-self:center!important;
+    width:36px!important;min-width:36px!important;
+    height:36px!important;min-height:36px!important;
+    margin:0!important;padding:0!important;
+  }
+  header.top#hd .nr>#auth-nav-section{
+    grid-column:4!important;grid-row:1!important;
+    justify-self:end!important;align-self:center!important;
+    display:flex!important;align-items:center!important;justify-content:flex-end!important;
+    width:auto!important;min-width:0!important;max-width:42vw!important;
+    margin:0!important;gap:4px!important;
+  }
+  header.top#hd #auth-nav-section>:is(#nav-signin,.account-dashboard-link,.account-signout){
+    flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+    min-height:34px!important;height:34px!important;
+    padding:0 7px!important;font-size:10px!important;
+    letter-spacing:-.035em!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+  header.top#hd #auth-nav-section>#nav-signin{
+    min-width:0!important;width:auto!important;visibility:visible!important;
+  }
+}
