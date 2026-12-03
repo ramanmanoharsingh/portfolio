@@ -379,3 +379,79 @@ header.top#hd #auth-nav-section>:is(#nav-signin,.account-dashboard-link,.account
   header.top#hd .nr>#th{order:1!important}
   header.top#hd .nr>#auth-nav-section{order:2!important}
 }
+
+
+/* Mobile homepage: center the brand text between Menu and the light-mode control. */
+@media(max-width:560px){
+  header.top#hd nav{
+    box-sizing:border-box;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr)!important;
+    grid-template-rows:1fr;
+    align-items:center;
+    column-gap:8px!important;
+    height:68px!important;
+    min-height:68px!important;
+    padding:0 14px!important;
+  }
+  header.top#hd .wm{
+    grid-column:2!important;
+    grid-row:1!important;
+    justify-self:center!important;
+    align-self:center!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:8px!important;
+    width:max-content;
+    max-width:100%;
+    min-width:0;
+    margin:0!important;
+    padding:5px 8px!important;
+    text-align:center!important;
+    font-size:clamp(12px,3.6vw,14px)!important;
+    line-height:1.15!important;
+    letter-spacing:-.025em;
+    white-space:nowrap!important;
+  }
+  header.top#hd .site-logo{
+    width:30px!important;
+    height:30px!important;
+    flex:0 0 30px!important;
+  }
+  header.top#hd .nr{
+    display:contents!important;
+  }
+  header.top#hd .nr>#mb{
+    grid-column:1!important;
+    grid-row:1!important;
+    justify-self:start!important;
+    align-self:center!important;
+    order:0!important;
+    margin:0!important;
+    min-height:36px;
+    height:36px;
+    padding:0 12px;
+    font-size:12px;
+  }
+  header.top#hd .nr>#th{
+    grid-column:3!important;
+    grid-row:1!important;
+    justify-self:end!important;
+    align-self:center!important;
+    order:1!important;
+    width:38px!important;
+    min-width:38px!important;
+    height:38px!important;
+    min-height:38px!important;
+    margin:0!important;
+  }
+  header.top#hd .nr>#auth-nav-section{
+    grid-column:3!important;
+    grid-row:1!important;
+    justify-self:end!important;
+    align-self:center!important;
+    order:2!important;
+    display:none!important;
+  }
+}
