@@ -365,3 +365,17 @@ header.top#hd #auth-nav-section>:is(#nav-signin,.account-dashboard-link,.account
 /* Shared bottom legal link for the site's public and account pages. */
 .site-legal-footer{display:block;box-sizing:border-box;clear:both;width:100%;padding:18px 20px;border-top:1px solid var(--portal-line,var(--hairline,rgba(128,128,128,.24)));text-align:center;color:var(--muted,var(--ink-mid,#777));font:400 12px/1.5 "Space Grotesk",Helvetica,Arial,sans-serif}
 .site-legal-footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+
+/* Mobile homepage: place Menu at the left directly beneath the brand row. */
+@media(max-width:560px){
+  header.top#hd .nr{
+    justify-content:flex-start!important;
+  }
+  header.top#hd .nr>#mb{
+    order:0!important;
+    margin-right:auto;
+  }
+  header.top#hd .nr>#th{order:1!important}
+  header.top#hd .nr>#auth-nav-section{order:2!important}
+}
