@@ -320,3 +320,20 @@ body.portal-body .site-topbar button[data-site-topbar-signout]:hover{
        header.top#hd .theme-toggle:hover,body>header.top:not(#hd) .top-link:hover){
   border-color:#fff!important;
 }
+
+
+/* The Create an Account text action should remain borderless, including when focused. */
+#auth-switch.auth-link,
+#auth-switch.auth-link:focus,
+#auth-switch.auth-link:focus-visible{
+  appearance:none;
+  border:0!important;
+  outline:none!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+#auth-switch.auth-link:focus-visible{
+  text-decoration:underline;
+  text-decoration-thickness:2px;
+  text-underline-offset:4px;
+}
