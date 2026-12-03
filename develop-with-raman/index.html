@@ -223,6 +223,8 @@ header.top{overflow:visible}
 #work .c{max-width:1700px}
 .grid.pjg{gap:clamp(64px,6vw,96px) clamp(36px,3.6vw,68px)}
 .pj{display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;outline-offset:10px}
+  /* Project tiles are interactive cards, not buttons; keep their original borderless design. */
+  #work .pj[role="button"]{border:0!important;border-style:none!important;border-width:0!important}
 .pj .pm{width:100%;aspect-ratio:537/405;overflow:hidden;background:#0b0b0b;transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ease);will-change:transform;position:relative}
 .pj .pm img{width:100%;height:100%;object-fit:cover;filter:brightness(.82) saturate(.9);transform:scale(1.02);transition:transform 1s var(--ease),filter .6s var(--ease)}
 .pj:hover .pm img,.pj:focus-visible .pm img{transform:scale(1.09);filter:none}
