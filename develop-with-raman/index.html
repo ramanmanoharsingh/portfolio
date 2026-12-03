@@ -781,7 +781,7 @@ r.addEventListener('dragstart',e=>e.preventDefault())})();
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.117.1";
 // Reuse the shared client initialized by portal-supabase.js to avoid two Supabase
 // clients competing over the same persisted auth session and refresh lock.
-const client=window.supabaseClient||createClient("https://nmqntqxvficakxkticxc.supabase.co","sb_publishable_0hlTmV7OmeLYkBqu3MrGmg_oCdqDMGG",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}});
+const client=window.supabaseClient||createClient("https://nmqntqxvficakxkticxc.supabase.co","sb_publishable_0hlTmV7OmeLYkBqu3MrGmg_oCdqDMGG",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
 window.__dwrSupabaseClient=client;
 const form=document.getElementById("f"),status=document.getElementById("request-status"),service=document.getElementById("t");
 const requestAccountLink=document.getElementById("request-account-link");
