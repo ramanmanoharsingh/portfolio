@@ -292,3 +292,23 @@ header.top#hd .wm{min-width:0}
 header.top#hd .nr>#th{order:1}
 header.top#hd .nr>#auth-nav-section{order:2}
 header.top#hd .nr>#mb{order:3}
+
+/* Consistent reverse-colour brand mark and balanced spacing on every site header. */
+.site-topbar-brand,body>header.top:not(#hd) .brand{
+ display:inline-flex;align-items:center;gap:11px;padding:5px 10px 5px 5px;border-radius:12px;line-height:1.15;
+}
+.site-topbar-brand::before,body>header.top:not(#hd) .brand::before,.legacy-workspace-page .portal-brand::before{
+ content:"";display:inline-block;flex:0 0 34px;width:34px;height:34px;border-radius:8px;
+ background:#000 url("/logo.svg?v=20261203") center/contain no-repeat;
+}
+.site-topbar-brand::before,body>header.top:not(#hd) .brand::before{border:1px solid #292929}
+.legacy-workspace-page .portal-brand::before{vertical-align:middle;margin:0 0 10px;width:36px;height:36px;flex-basis:36px;border:1px solid #292929}
+header.top#hd .wm{gap:12px!important;padding:6px 12px!important;border-radius:12px}
+header.top#hd .site-logo{width:40px;height:40px;object-fit:contain;flex:0 0 40px;border-radius:8px}
+@media(max-width:560px){
+ .site-topbar-brand,body>header.top:not(#hd) .brand{gap:8px;padding:4px 7px 4px 3px}
+ .site-topbar-brand::before,body>header.top:not(#hd) .brand::before{width:30px;height:30px;flex-basis:30px;border-radius:7px}
+ .legacy-workspace-page .portal-brand::before{width:32px;height:32px;flex-basis:32px}
+ header.top#hd .wm{gap:8px!important;padding:4px 5px!important}
+ header.top#hd .site-logo{width:34px;height:34px;flex-basis:34px}
+}
