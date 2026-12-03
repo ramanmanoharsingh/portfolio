@@ -5,7 +5,7 @@ The portal frontend is already committed in `develop-with-raman/index.html`. It 
 ## What is already in the website
 
 - Supabase client configuration is present in the page using a browser-safe publishable key.
-- The owner dashboard is keyed to the verified account email `ramanmanoharsingh@gmail.com`.
+- Administrator access is controlled by the Supabase `profiles.role` value. The designated administrator account is `developwithraman@gmail.com`.
 - The page has no fixed Starter/Standard/Pro package tiers; projects are scoped and quoted individually.
 - No payment collection is implemented.
 - The service-role key and OAuth client secrets must never be added to the HTML or committed to GitHub.
@@ -17,7 +17,7 @@ The portal frontend is already committed in `develop-with-raman/index.html`. It 
 3. In **Authentication → URL Configuration**, set the Site URL to `https://ramanmanoharsingh.github.io/portfolio/develop-with-raman/` and add the same URL to the redirect URL allowlist.
 4. In **Authentication → Sign In / Providers**, enable Email. For account confirmation and password reset, configure the email settings and test the confirmation/reset links.
 5. For Google sign-in, create an OAuth client in Google Cloud Console. Add the Supabase callback URL shown in Supabase's Google provider setup as an authorized redirect URI, then enter the Google client ID and secret in Supabase. Do not put the secret in this repository.
-6. Sign up and verify `ramanmanoharsingh@gmail.com` as the owner account. Sign in with it to test the owner dashboard.
+6. Confirm `developwithraman@gmail.com` exists in Supabase Authentication and has `admin` in `public.profiles.role`. Sign in with that account to test the administrator dashboard.
 7. Test client registration, email login, password reset, a signed-in enquiry, client enquiry history, owner lead filters/status updates, and CSV export.
 
 ## Apple sign-in

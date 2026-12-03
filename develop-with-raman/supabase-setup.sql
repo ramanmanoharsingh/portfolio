@@ -51,12 +51,12 @@ using (user_id = (select auth.uid()));
 -- Owner has private admin access based on verified auth email.
 create policy "Owner can read all enquiries"
 on public.leads for select to authenticated
-using (lower((select auth.jwt()->>'email')) = 'ramanmanoharsingh@gmail.com');
+using (lower((select auth.jwt()->>'email')) = 'developwithraman@gmail.com');
 
 create policy "Owner can update enquiry status"
 on public.leads for update to authenticated
-using (lower((select auth.jwt()->>'email')) = 'ramanmanoharsingh@gmail.com')
-with check (lower((select auth.jwt()->>'email')) = 'ramanmanoharsingh@gmail.com');
+using (lower((select auth.jwt()->>'email')) = 'developwithraman@gmail.com')
+with check (lower((select auth.jwt()->>'email')) = 'developwithraman@gmail.com');
 
 create index if not exists leads_created_at_idx on public.leads (created_at desc);
 create index if not exists leads_user_id_idx on public.leads (user_id);
