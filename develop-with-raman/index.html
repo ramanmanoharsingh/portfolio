@@ -1018,17 +1018,19 @@ if(accountAction){
   if(accountAction.getAttribute("aria-disabled")==="true")return;
   accountAction.textContent="Signing out…";
   accountAction.setAttribute("aria-disabled","true");
-  const {error}=await client.auth.signOut();
-  if(error){
+  try{
+   const {error}=await client.auth.signOut();
+   if(error)throw error;
+   activeUserId="";
+   activeUserRole="";
+   syncAccountAction(null);
+   window.location.reload();
+  }catch(error){
    console.error("Sign out failed:",error);
    accountAction.textContent="Sign out";
    accountAction.removeAttribute("aria-disabled");
-   return;
+   toast("Could not sign out. Please try again.");
   }
-  activeUserId="";
-  activeUserRole="";
-  syncAccountAction(null);
-  window.location.reload();
  });
 }
 
