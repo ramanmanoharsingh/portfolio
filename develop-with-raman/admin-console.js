@@ -327,14 +327,6 @@
   RENDER.messages = async host => {
     await loadClients();
     host.innerHTML = '<div class="admin-split"><div class="portal-card thread-list" data-threads></div><div class="portal-card chat" data-chat><p class="muted">Select a conversation.</p></div></div>';
-    const ensureDirectThread = async clientId => {
-      try {
-        return await q(S.sb.from('client_threads').insert({ client_id: clientId }).select('id,client_id,project_id,updated_at').single());
-      } catch (error) {
-        if (error?.code !== '23505') throw error;
-        return await q(S.sb.from('client_threads').select('id,client_id,project_id,updated_at').eq('client_id', clientId).is('project_id', null).single());
-      }
-    };
     const drawThreads = async () => {
       const generation = ++threadListGeneration;
       const threads = await q(S.sb.from('client_threads').select('id,client_id,project_id,updated_at').order('updated_at', { ascending: false }).limit(200));
@@ -347,7 +339,7 @@
       $('[data-threads]', host).innerHTML = (threads.length ? threads.map(t => '<button type="button" class="thread-item' + (S.openThread === t.id ? ' active' : '') + '" data-thread="' + esc(t.id) + '"><strong>' + esc(clientName(t.client_id)) + '</strong><small>' + esc(fmtDateTime(t.updated_at)) + '</small>' + (un[t.id] ? '<b class="nav-badge">' + un[t.id] + '</b>' : '') + '</button>').join('') : '<p class="muted" style="padding:6px 4px">No conversations yet.</p>') +
         (noThread.length ? '<div class="field" style="margin-top:14px"><label for="new-thread">Start a conversation</label><select id="new-thread"><option value="">Choose a client…</option>' + noThread.map(c => '<option value="' + esc(c.id) + '">' + esc(c.full_name || c.email) + '</option>').join('') + '</select></div>' : '');
       $$('[data-thread]', host).forEach(b => b.addEventListener('click', () => openThread(b.dataset.thread)));
-      $('#new-thread', host)?.addEventListener('change', async e => { if (!e.target.value) return; const clientId = e.target.value; e.target.disabled = true; try { const t = await ensureDirectThread(clientId); S.openThread = t.id; await drawThreads(); await openThread(t.id); } catch (err) { fail(err, 'Could not start conversation'); } finally { if (e.target.isConnected) e.target.disabled = false; } });
+      $('#new-thread', host)?.addEventListener('change', async e => { if (!e.target.value) return; try { const t = await q(S.sb.from('client_threads').insert({ client_id: e.target.value }).select('id').single()); S.openThread = t.id; await drawThreads(); openThread(t.id); } catch (err) { fail(err, 'Could not start conversation'); } });
     };
     const openThread = async id => {
       const generation = ++threadGeneration;
@@ -371,7 +363,7 @@
     if (S.openThreadFor) {
       const cid = S.openThreadFor; S.openThreadFor = null;
       let t = S.threads.find(x => x.client_id === cid);
-      if (!t) { try { t = await ensureDirectThread(cid); await drawThreads(); } catch (err) { fail(err, 'Could not start conversation'); } }
+      if (!t) { try { t = await q(S.sb.from('client_threads').insert({ client_id: cid }).select('id,client_id,project_id,updated_at').single()); await drawThreads(); } catch (err) { fail(err, 'Could not start conversation'); } }
       if (t) await openThread(t.id);
     } else if (S.threads[0]) await openThread(S.openThread && S.threads.some(x => x.id === S.openThread) ? S.openThread : S.threads[0].id);
     S.pollId = setInterval(async () => { if (S.route !== 'messages' || document.hidden) return; try { await drawThreads(); if (S.openThread && !$('[data-send] textarea', host)?.value) await openThread(S.openThread); } catch (_e) {} }, 15000);
