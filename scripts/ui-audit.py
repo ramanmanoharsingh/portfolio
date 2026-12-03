@@ -151,6 +151,14 @@ if ADMIN_SCRIPT.is_file():
     if "if (authError || !user)" in admin_source:
         fail("develop-with-raman/admin-console.js", "all auth errors must not be treated as a missing session")
 
+# Logo regression guard: prevent a second CSS mark beside an image-backed header.
+TOPBAR_CSS = SITE_ROOT / "topbar.css"
+if TOPBAR_CSS.is_file():
+    topbar_source = TOPBAR_CSS.read_text(encoding="utf-8")
+    for token in (".site-topbar-brand:has(> img.site-logo)::before", ".legacy-workspace-page .portal-sidebar>.portal-brand::before"):
+        if token not in topbar_source:
+            fail("develop-with-raman/topbar.css", f"missing duplicate-logo prevention rule: {token}")
+
 print(f"Audited {len(HTML_FILES)} HTML page(s); syntax-checked {checked_inline} inline JavaScript block(s).")
 if failures:
     print("UI audit failed:")

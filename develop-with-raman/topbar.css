@@ -332,3 +332,9 @@ header.top#hd .site-logo{
   header.top#hd .wm{gap:9px!important;padding:5px 7px!important}
   header.top#hd .site-logo{width:35px;height:35px;flex-basis:35px;padding:2px}
 }
+
+
+/* Brand de-duplication: render exactly one mark per workspace header.
+   Legacy sidebars keep their Workspace label, not a second logo. */
+.site-topbar-brand:has(> img.site-logo)::before{display:none!important;content:none!important}
+.legacy-workspace-page .portal-sidebar>.portal-brand::before{display:none!important;content:none!important}
