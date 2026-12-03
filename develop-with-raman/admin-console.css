@@ -155,3 +155,22 @@ a.metric-card{display:block;color:inherit}a.metric-card:hover{border-color:var(-
     padding:9px 13px!important;
   }
 }
+
+
+/* Final admin action spacing: consistent tap targets and horizontal breathing room. */
+.portal-shell[data-page="admin"] :is(.portal-top-actions,.portal-header-actions,.portal-sidebar-bottom) :is(button,a),
+.portal-shell[data-page="admin"] .portal-main button.button,
+.portal-shell[data-page="admin"] .portal-main a.button{
+  box-sizing:border-box;
+  min-height:44px;
+  padding:0 20px!important;
+  line-height:1.15;
+}
+@media(max-width:650px){
+  .portal-shell[data-page="admin"] :is(.portal-top-actions,.portal-header-actions,.portal-sidebar-bottom) :is(button,a),
+  .portal-shell[data-page="admin"] .portal-main button.button,
+  .portal-shell[data-page="admin"] .portal-main a.button{
+    min-height:42px;
+    padding:0 16px!important;
+  }
+}
