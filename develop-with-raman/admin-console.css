@@ -114,3 +114,14 @@ a.metric-card{display:block;color:inherit}a.metric-card:hover{border-color:var(-
   .portal-sidebar-bottom{display:flex!important;justify-content:flex-end}
   .portal-sidebar-bottom>*{width:auto;max-width:100%;flex:0 1 auto}
 }
+
+/* Admin sign-out follows the same Space Grotesk navigation/action style. */
+.portal-sidebar-bottom>[data-sign-out]{
+ box-sizing:border-box;min-height:42px;padding:0 16px;
+ font-family:"Space Grotesk",Helvetica,Arial,sans-serif!important;
+ font-size:13px!important;font-weight:700!important;line-height:1.1!important;
+ letter-spacing:-.015em!important;border-radius:999px!important;
+}
+@media(max-width:650px){
+ .portal-sidebar-bottom>[data-sign-out]{min-height:40px;padding:0 14px;font-size:12px!important}
+}

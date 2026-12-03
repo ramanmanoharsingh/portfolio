@@ -338,3 +338,26 @@ header.top#hd .site-logo{
    Legacy sidebars keep their Workspace label, not a second logo. */
 .site-topbar-brand:has(> img.site-logo)::before{display:none!important;content:none!important}
 .legacy-workspace-page .portal-sidebar>.portal-brand::before{display:none!important;content:none!important}
+
+/* Match homepage account actions to the About / Services navigation typography. */
+header.top#hd #auth-nav-section>:is(#nav-signin,.account-dashboard-link,.account-signout),
+.site-topbar .site-topbar-signout,
+.site-topbar .portal-role-link{
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  min-height:42px;padding:0 15px;border-radius:999px;
+  font-family:"Space Grotesk",Helvetica,Arial,sans-serif!important;
+  font-size:13px!important;font-weight:700!important;line-height:1!important;
+  letter-spacing:-.015em!important;white-space:nowrap;
+}
+@media(max-width:850px){
+ header.top#hd #auth-nav-section>:is(#nav-signin,.account-dashboard-link,.account-signout),
+ .site-topbar .site-topbar-signout,.site-topbar .portal-role-link{
+  min-height:40px;padding:0 13px;font-size:12px!important;
+ }
+}
+@media(max-width:560px){
+ header.top#hd #auth-nav-section>:is(#nav-signin,.account-dashboard-link,.account-signout),
+ .site-topbar .site-topbar-signout,.site-topbar .portal-role-link{
+  min-height:38px;padding:0 12px;font-size:11px!important;
+ }
+}
