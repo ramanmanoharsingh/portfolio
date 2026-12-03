@@ -265,3 +265,58 @@ body.portal-body .site-topbar button[data-site-topbar-signout]:hover{
     font-size:12px!important;
   }
 }
+
+/* Button border unification — use the sign-in control as the site-wide reference.
+   Keep primary/secondary fills semantic, while every action gets the same clean
+   1px edge and shared border tokens. */
+:root{
+  --site-button-border:var(--portal-line,var(--line,#deded8));
+  --site-button-border-strong:#090909;
+  --site-button-border-on-dark:#555;
+}
+:where(
+  button,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  [role="button"],
+  .btn,
+  .button,
+  .top-action,
+  .top-link,
+  .portal-button,
+  .portal-nav-button,
+  .portal-tab,
+  .auth-primary,
+  .auth-social,
+  .google,
+  .icon-btn,
+  .modal-close,
+  .account-opt,
+  .user-chip,
+  .ud-item,
+  .fc-geoloc,
+  .search-clear,
+  .clear-filters,
+  .chip,
+  .service-start,
+  .chip-toggle
+){
+  border-width:1px!important;
+  border-style:solid!important;
+}
+:where(.btn,.button,.top-action,.portal-button,.auth-primary,.service-start,.button-dark){
+  border-color:var(--site-button-border-strong)!important;
+}
+:where(.btn.light,.auth-social,.google,.portal-tab,.chip,.chip-toggle,.top-link,.top-action.secondary){
+  border-color:var(--site-button-border)!important;
+}
+:where(.site-topbar .theme-toggle,header.top .theme-toggle,header.top#hd .theme-toggle,
+       body>header.top:not(#hd) .top-link,header.top#hd #auth-nav-section>.account-dashboard-link,
+       header.top#hd #auth-nav-section>.account-signout){
+  border-color:var(--site-button-border-on-dark)!important;
+}
+:where(.site-topbar .theme-toggle:hover,header.top .theme-toggle:hover,
+       header.top#hd .theme-toggle:hover,body>header.top:not(#hd) .top-link:hover){
+  border-color:#fff!important;
+}
