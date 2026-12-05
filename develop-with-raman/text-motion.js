@@ -1,9 +1,9 @@
-/* Shared text reveal for every site page: headings, eyebrows and FAQ rows split into
+/* Subtle text reveal for key site content only: main headings, section labels and lead copy split into
    masked words that rise into place the first time they enter the viewport.
    Motion mirrors the homepage .wd word-wipe (same easing, stagger and travel) so the
-   whole site keeps one aesthetic. Never changes an element's accessible name. */
+   site keeps a restrained, consistent aesthetic. Never changes an element's accessible name. */
 (()=>{
-const SEL='h1,h2,h3,.eb,summary';
+const SEL='h1,h2,.eb,.lead';
 const EASE='cubic-bezier(.22,.61,.36,1)';
 const style=document.createElement('style');
 style.textContent='.tm-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}.tm-w>i{display:inline-block;font-style:normal;transform:translateY(108%);transition:transform .95s '+EASE+';transition-delay:calc(var(--i,0)*55ms)}.tm-in .tm-w>i{transform:none}@media (prefers-reduced-motion:reduce){.tm-w>i{transform:none!important;transition:none!important}}';
